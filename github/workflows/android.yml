@@ -1,0 +1,35 @@
+name: Build OUTNUMPHONE HOME APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Unzip Android project
+        run: |
+          unzip -o OUTNUMPHONE_HOME_Android_Project.zip -d project
+
+      - name: Build APK
+        run: |
+          cd project
+          find . -maxdepth 3 -name gradlew -print
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OUTNUMPHONE-HOME-APK
+          path: project/**/build/outputs/apk/debug/*.apk
